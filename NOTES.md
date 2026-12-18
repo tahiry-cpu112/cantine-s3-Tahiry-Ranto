@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | | ETU004955| tahiry-cpu112|
+| Étudiant B | | ETU4884 | rantoromeo|
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/tahiry-cpu112/cantine-s3-Tahiry-Ranto.git
 
 ---
 
@@ -88,9 +88,19 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les contrôles du navigateur ne sont pas suffisants,car un utilisateur peut modifier le formulaire ou envoyer directement  des données incorrectes. Il faut donc vérifier les informations avec PHP avant de les enregistrer.
+2. Cette règle est appliquée dans la fonction
+   couvertsReserves() du fichier Disponibilite.php.
+   La requête SQL sélectionne uniquement les réservations
+   dont le statut est 'confirmee'.
+   Sans cette condition, les réservations annulées
+   occuperaient encore des places disponibles.
+3. L'ordre des vérifications permet de traiter les erreurs
+   étape par étape et d'éviter les calculs inutiles.
+   Par exemple, si un client demande 60 couverts avec
+   une date de fin antérieure à la date de début,
+   le système affiche uniquement l'erreur R1,
+   car elle est vérifiée avant R2.
 
 ### Niveau 2
 

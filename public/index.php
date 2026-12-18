@@ -27,7 +27,7 @@ Flight::route('GET /', function () {
 // T1 : Réservation
 Flight::route('POST /reserver', function () {
 
-    // Récupération des données du formulaire
+  
     $donnees = Flight::request()->data->getData();
 
     $client = trim($donnees['client'] ?? '');
@@ -37,20 +37,19 @@ Flight::route('POST /reserver', function () {
     $dateFin = $donnees['date_fin'] ?? '';
     $dateJour = $donnees['date_jour'] ?? '';
 
-    // Connexion à la base de données
+    
     $pdo = Database::connexion();
 
-    // Initialisation
+    
     $erreur = null;
     $montant = 0;
     $statut = 'confirmee';
 
-    // T2 - R1 : Vérification du client
     if (mb_strlen($client) < 1 || mb_strlen($client) > 40) {
         $erreur = 'R1 : Le nom doit contenir entre 1 et 40 caractères.';
     }
 
-    // R1 : Vérification des couverts
+    
     if ($erreur === null) {
 
         if (!ctype_digit($couverts) || (int) $couverts < 1 || (int) $couverts > 50) {
@@ -58,7 +57,7 @@ Flight::route('POST /reserver', function () {
         }
     }
 
-    // R1 : Vérification du menu
+    
     if ($erreur === null) {
 
         $stmt = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
@@ -74,7 +73,7 @@ Flight::route('POST /reserver', function () {
         }
     }
 
-    // T2 - R2 : Vérification des dates
+    
     if ($erreur === null) {
 
         $debut = DateTime::createFromFormat('!Y-m-d', $dateDebut);
@@ -99,17 +98,17 @@ Flight::route('POST /reserver', function () {
         }
     }
 
-    // T3 - R3 : Vérification du délai de préparation
+    
     if ($erreur === null) {
         $erreur = verifierR3($dateDebut, $dateJour);
     }
 
-    // T3 - R4 : Vérification de la disponibilité
+
     if ($erreur === null) {
         $erreur = verifierR4($pdo, $dateDebut, $dateFin, (int) $couverts);
     }
 
-    // T1 : Enregistrement de la réservation
+
     if ($erreur === null) {
 
         $stmt = $pdo->prepare('
@@ -157,7 +156,7 @@ Flight::route('POST /reserver', function () {
         $saisie = $donnees;
     }
 
-    // Réaffichage de la page
+    
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
         'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
