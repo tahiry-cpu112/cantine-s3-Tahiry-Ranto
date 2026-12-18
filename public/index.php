@@ -23,10 +23,10 @@ Flight::route('GET /', function () {
 });
 
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
-// T1 : Enregistrement d'une réservation
+
 Flight::route('POST /reserver', function () {
 
-    // Récupération des données du formulaire
+
     $donnees = Flight::request()->data->getData();
 
     $client = trim($donnees['client'] ?? '');
@@ -36,19 +36,69 @@ Flight::route('POST /reserver', function () {
     $dateFin = $donnees['date_fin'] ?? '';
     $dateJour = $donnees['date_jour'] ?? '';
 
-    // Connexion à la base de données
+
     $pdo = Database::connexion();
 
-    // Initialisation
     $erreur = null;
     $montant = 0;
     $statut = 'confirmee';
 
-    // T2 : Contrôles R1 et R2
 
-    // T3 : Contrôles R3 et R4
+if (mb_strlen($client) < 1 || mb_strlen($client) > 40) {
+    $erreur = 'R1 : Le nom doit contenir entre 1 et 40 caractères.';
+}
 
-    // Enregistrement de la réservation
+
+if ($erreur === null) {
+    if (!ctype_digit($couverts) || (int) $couverts < 1 || (int) $couverts > 50) {
+        $erreur = 'R1 : Le nombre de couverts doit être un entier entre 1 et 50.';
+    }
+}
+
+
+if ($erreur === null) {
+    $stmt = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
+
+    $stmt->execute([
+        ':code' => $menu
+    ]);
+
+    $prix = $stmt->fetchColumn();
+
+    if ($prix === false) {
+        $erreur = 'R1 : Le menu sélectionné existe pas.';
+    }
+}
+
+if ($erreur === null) {
+
+    $debut = DateTime::createFromFormat('!Y-m-d', $dateDebut);
+    $fin = DateTime::createFromFormat('!Y-m-d', $dateFin);
+
+    $debutValide = $debut !== false && $debut->format('Y-m-d') === $dateDebut;
+    $finValide = $fin !== false && $fin->format('Y-m-d') === $dateFin;
+
+    if (!$debutValide || !$finValide) {
+        $erreur = 'R2 : Les dates sont invalides.';
+    }
+
+    elseif ($fin < $debut) {
+        $erreur = 'R2 : La date de fin est avant la date de début.';
+    }
+
+    else {
+        $duree = (int) $debut->diff($fin)->format('%a') + 1;
+
+        if ($duree > 5) {
+            $erreur = 'R2 : La durée maximale est de 5 jours.';
+        }
+    }
+}
+
+
+
+
+  
     if ($erreur === null) {
 
         $stmt = $pdo->prepare('
@@ -96,7 +146,7 @@ Flight::route('POST /reserver', function () {
         $saisie = $donnees;
     }
 
-    // Réaffichage de la page d'accueil
+
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
         'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
