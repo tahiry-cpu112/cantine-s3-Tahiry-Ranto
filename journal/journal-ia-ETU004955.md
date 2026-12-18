@@ -1,4 +1,4 @@
-# Journal IA : ETU[numéro]
+# Journal IA : ETU004955
 
 - **Nom et prénom** : RAMANANTOANINA Tahirintsoa
 - **Numéro d'étudiant** :ETU004955
